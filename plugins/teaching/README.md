@@ -6,7 +6,9 @@ Claude Code plugin with one skill, `pedagogy`: evidence-based instructional desi
 
 - `skills/pedagogy/SKILL.md`: 7-step design workflow, routing by content type, LLM-default traps.
 - `skills/pedagogy/references/`: design, instruction, practice, assessment, motivation, myths, tutoring, review rubric, cold-learner simulation. Loaded on demand.
-- `hooks/`: when any `teach` skill starts (Skill tool or typed `/teach`), injects a reminder to load `pedagogy`. Silent otherwise. Needs `jq`.
+- `hooks/`: Claude Code. When any `teach` skill starts (Skill tool or typed `/teach`), injects a reminder to load `pedagogy`. Silent otherwise. Needs `jq`.
+- `index.ts` + `package.json`: the same Companion Hook as an OpenCode plugin. Typed `@teach` adds `pedagogy` to the prompt; `skill("teach")` gets pedagogy's body appended.
+- `dependencies.json`: upstream `teach` (mattpocock/skills), installed by `scripts/install.sh`.
 - `research/`: the evidence base. One file per technique (~117), tagged strong / moderate / weak / contested / debunked. Start at `research/INDEX.md`. Files marked ✓ had key claims checked against primary text.
 
 ## Install
@@ -15,6 +17,8 @@ Claude Code plugin with one skill, `pedagogy`: evidence-based instructional desi
 /plugin marketplace add RhysWheater/workbench
 /plugin install teaching@rhys-workbench
 ```
+
+Other harnesses: `scripts/install.sh teaching` (see the root README).
 
 ## Caveats
 

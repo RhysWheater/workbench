@@ -12,10 +12,28 @@ Rhys Wheater's personal workbench: a [Claude Code](https://code.claude.com) plug
 
 ## Install
 
+### Claude Code
+
 ```
 /plugin marketplace add RhysWheater/workbench
 /plugin install process@rhys-workbench
 ```
+
+### Other harnesses (script)
+
+OpenCode, Codex, Cursor and any other agent supported by the [`skills` CLI](https://github.com/vercel-labs/skills). Needs Node ≥ 22.20 and `jq`; `opencode` for OpenCode hooks.
+
+```bash
+git clone https://github.com/RhysWheater/workbench && cd workbench
+scripts/install.sh -a opencode teaching process   # named plugins
+scripts/install.sh                                # pick interactively
+scripts/install.sh --update                       # update installed skills
+scripts/install.sh --uninstall teaching           # remove (keeps dependencies)
+```
+
+- Skills (each plugin's own, plus the upstream skills listed in `plugins/<name>/dependencies.json`) install via `npx skills`, globally by default (`--project` for the current repo). `--dev` installs from your checkout instead of GitHub.
+- Companion Hooks (e.g. `teaching`'s pedagogy loader) install as OpenCode plugins via `opencode plugin add github:RhysWheater/workbench#main::path:plugins/<name>` and update themselves. Other harnesses get the skills only, with a warning.
+- The script runs `skills` with `DISABLE_TELEMETRY=1`, which also skips skills.sh's security audit.
 
 ## Add a new plugin
 

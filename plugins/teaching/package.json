@@ -1,0 +1,9 @@
+{
+  "name": "rhys-workbench-teaching",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./index.ts" },
+  "files": ["index.ts"],
+  "dependencies": { "@opencode/plugin": "^2.5.1" }
+}
