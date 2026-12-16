@@ -34,7 +34,7 @@ find "$REPO_ROOT/plugins" -path '*/.claude-plugin/plugin.json' | while read -r p
   old_ver=$(grep -oP '"version"\s*:\s*"\K[^"]+' "$pjson")
   new_ver=$(bump_version "$old_ver" "$BUMP")
   sed -i "s/\"version\": \"$old_ver\"/\"version\": \"$new_ver\"/" "$pjson"
-  plugin_name=$(grep -oP '"name"\s*:\s*"\K[^"]+' "$pjson")
+  plugin_name=$(jq -r '.name' "$pjson")
   echo "    $plugin_name: $old_ver -> $new_ver"
 done
 
