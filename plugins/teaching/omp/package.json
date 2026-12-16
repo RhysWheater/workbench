@@ -1,0 +1,7 @@
+{
+  "name": "teaching-hook",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "omp": { "extensions": ["./omp.ts"] }
+}

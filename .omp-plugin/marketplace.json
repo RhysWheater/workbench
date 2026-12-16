@@ -1,0 +1,15 @@
+{
+  "name": "rhys-workbench",
+  "owner": {
+    "name": "RhysWheater"
+  },
+  "description": "omp catalog for Rhys Wheater's workbench: Companion Hooks only. Skills install via scripts/install.sh (skills CLI); see docs/adr/0003.",
+  "plugins": [
+    {
+      "name": "teaching-hook",
+      "source": "./plugins/teaching/omp",
+      "version": "0.1.0",
+      "description": "Loads the pedagogy skill whenever teach starts."
+    }
+  ]
+}

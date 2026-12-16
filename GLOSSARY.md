@@ -24,6 +24,9 @@ _Avoid_: package, pack
 **Upstream Skill**: A skill owned by an external repo. Never edited locally, so its updates keep flowing.
 _Avoid_: third-party skill, vendored skill
 
+**Harness Adapter**: The per-Harness rule for how the install script installs a Plugin: the Harness's native installer where one exists, otherwise the `skills` CLI.
+_Avoid_: driver, backend
+
 **Skill Library**: A git repo of Upstream Skills that a Plugin can declare as a dependency.
 _Avoid_: skill pack, skills repo
 

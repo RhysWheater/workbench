@@ -12,28 +12,37 @@ Rhys Wheater's personal workbench: a [Claude Code](https://code.claude.com) plug
 
 ## Install
 
-### Claude Code
+One script for every harness: Claude Code, OpenCode, omp (oh-my-pi), and any other agent supported by the [`skills` CLI](https://github.com/vercel-labs/skills) (Codex, Cursor, ...). Needs `jq`, plus Node ≥ 22.20 for non-Claude harnesses.
+
+```bash
+git clone https://github.com/RhysWheater/workbench && cd workbench
+scripts/install.sh -a opencode -a omp teaching process   # named harnesses and plugins
+scripts/install.sh                                       # pick interactively
+scripts/install.sh --update -a opencode -a omp           # update everything installed
+scripts/install.sh --uninstall -a omp teaching           # remove (keeps dependencies)
+```
+
+How each harness is handled ([ADR 0003](docs/adr/0003-install-script-single-entry-point.md)):
+
+| Harness | Skills + dependencies | Companion Hooks |
+|---|---|---|
+| Claude Code | Claude marketplace (whole plugin) | Claude marketplace |
+| OpenCode | `skills` CLI | `opencode plugin add github:RhysWheater/workbench#main::path:plugins/<name>` (self-updating) |
+| omp | `skills` CLI | omp marketplace, hook-only package from `.omp-plugin/marketplace.json` |
+| others | `skills` CLI | none (warning) |
+
+- Dependencies are the upstream skills listed in `plugins/<name>/dependencies.json`.
+- User-wide by default; `--project` installs into the current repo. `--dev` installs from your checkout instead of GitHub.
+- The script ends by verifying each skill and hook registered.
+- `skills` runs with `DISABLE_TELEMETRY=1`, which also skips skills.sh's security audit.
+- omp's standalone binary needs nothing else; the npm package needs Bun.
+
+### Claude Code, natively
 
 ```
 /plugin marketplace add RhysWheater/workbench
 /plugin install process@rhys-workbench
 ```
-
-### Other harnesses (script)
-
-OpenCode, Codex, Cursor and any other agent supported by the [`skills` CLI](https://github.com/vercel-labs/skills). Needs Node ≥ 22.20 and `jq`; `opencode` for OpenCode hooks.
-
-```bash
-git clone https://github.com/RhysWheater/workbench && cd workbench
-scripts/install.sh -a opencode teaching process   # named plugins
-scripts/install.sh                                # pick interactively
-scripts/install.sh --update                       # update installed skills
-scripts/install.sh --uninstall teaching           # remove (keeps dependencies)
-```
-
-- Skills (each plugin's own, plus the upstream skills listed in `plugins/<name>/dependencies.json`) install via `npx skills`, globally by default (`--project` for the current repo). `--dev` installs from your checkout instead of GitHub.
-- Companion Hooks (e.g. `teaching`'s pedagogy loader) install as OpenCode plugins via `opencode plugin add github:RhysWheater/workbench#main::path:plugins/<name>` and update themselves. Other harnesses get the skills only, with a warning.
-- The script runs `skills` with `DISABLE_TELEMETRY=1`, which also skips skills.sh's security audit.
 
 ## Add a new plugin
 

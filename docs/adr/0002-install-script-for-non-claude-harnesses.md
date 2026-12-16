@@ -1,3 +1,7 @@
+---
+status: superseded by ADR-0003
+---
+
 # Install script for non-Claude harnesses
 
 Claude Code installs this repo's Plugins natively from the marketplace, with dependencies and hooks. Other Harnesses have no equivalent: OpenCode's plugin manager installs code plugins from git but cannot install skill-only repos or declare dependencies. So non-Claude users run `scripts/install.sh`, which wraps the Vercel `skills` CLI (skills, for any Harness) and `opencode plugin add` (Companion Hooks, OpenCode only), reading each Plugin's upstream dependencies from `plugins/<name>/dependencies.json`.

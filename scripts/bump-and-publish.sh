@@ -38,6 +38,21 @@ find "$REPO_ROOT/plugins" -path '*/.claude-plugin/plugin.json' | while read -r p
   echo "    $plugin_name: $old_ver -> $new_ver"
 done
 
+OMP_CATALOG="$REPO_ROOT/.omp-plugin/marketplace.json"
+if [ -f "$OMP_CATALOG" ]; then
+  echo "==> Bumping omp catalog versions ($BUMP)"
+  for i in $(jq -r '.plugins | keys[]' "$OMP_CATALOG"); do
+    old_ver=$(jq -r ".plugins[$i].version" "$OMP_CATALOG")
+    new_ver=$(bump_version "$old_ver" "$BUMP")
+    src=$(jq -r ".plugins[$i].source" "$OMP_CATALOG")
+    tmp=$(mktemp)
+    jq --indent 2 ".plugins[$i].version = \"$new_ver\"" "$OMP_CATALOG" > "$tmp" && mv "$tmp" "$OMP_CATALOG"
+    tmp=$(mktemp)
+    jq --indent 2 ".version = \"$new_ver\"" "$REPO_ROOT/$src/package.json" > "$tmp" && mv "$tmp" "$REPO_ROOT/$src/package.json"
+    echo "    $(jq -r ".plugins[$i].name" "$OMP_CATALOG"): $old_ver -> $new_ver"
+  done
+fi
+
 echo "==> Clearing local plugin cache"
 if [ -d "$CACHE_DIR" ]; then
   rm -rf "$CACHE_DIR"
@@ -48,7 +63,7 @@ fi
 
 echo "==> Committing and pushing"
 cd "$REPO_ROOT"
-git add -A plugins/
+git add -A plugins/ .omp-plugin/
 git commit -m "Bump plugin versions ($BUMP)"
 git push
 
