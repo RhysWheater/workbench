@@ -11,22 +11,45 @@ This skill governs content design. If another skill (e.g. `teach`) owns the work
 
 ## Workflow
 
-Run every step, in order, for any material bigger than a single answer. Each step has a done-when bar. For a one-off explanation in chat, run steps 1, 5 and the LLM-trap check only.
+Short material, full process: every step runs, in order, however short the output. Brevity preferences (the user's, the host skill's) shape the material, never the number of steps run.
 
-1. **Learner model.** State audience, assumed prior knowledge, goal, and document type (tutorial / how-to / reference / explanation; one type per document). If prior knowledge is unknown, write 3-8 diagnostic performance items (not self-ratings) and branch on them.
-   - Done when: assumed prior knowledge is written as an explicit list.
+The only reduced mode: a single reply in chat with no file written runs steps 1, 5 and the LLM-trap check. Any material written to a file runs all 7 steps.
+
+### Plan file
+
+Each piece of material gets a **plan file** beside it: `<material-name>.plan.md` (e.g. `lessons/0003-merge.html` → `lessons/0003-merge.plan.md`). Create it before step 1 with these headings, and fill each as its step finishes:
+
+```md
+## References read
+## Learner model
+## Objectives
+## Alignment
+## Sequence
+## Verified claims
+## Rubric
+```
+
+A step is done only when its section in the plan file meets the step's done-when bar. The plan file is the evidence; a step with an empty section did not run. Hooks in this plugin check that a lesson's plan file exists and that its `## Rubric` section is filled.
+
+### Steps
+
+1. **Learner model.** Read [design](references/design.md). State audience, assumed prior knowledge, goal, and document type (tutorial / how-to / reference / explanation; one type per document). If prior knowledge is unknown, write 3-8 diagnostic performance items (not self-ratings) and branch on them.
+   - Done when: `## Learner model` lists assumed prior knowledge explicitly, and `## References read` lists `design.md`.
 2. **Objectives and components.** Write 2-5 objectives as observable performance + condition + criterion ("Given a failing test, write a fix that passes it"). Break each into knowledge components and map prerequisites; sequence topologically.
-   - Done when: every prerequisite is either listed as assumed or taught earlier, and no objective uses "understand", "know" or "be familiar with".
-3. **Assessment before content.** Write the end-of-material check and one formative check per chunk before any explanation. Include at least one transfer item per objective (new context, same structure).
-   - Done when: an alignment table exists (objective | practice | check item) with no empty cell. Content that serves no row gets cut.
+   - Done when: `## Objectives` holds every objective with its prerequisites, each listed as assumed or taught earlier, and no objective uses "understand", "know" or "be familiar with".
+3. **Assessment before content.** Read [assessment](references/assessment.md). Write the end-of-material check and one formative check per chunk before any explanation. Include at least one transfer item per objective (new context, same structure).
+   - Done when: `## Alignment` holds a table (objective | practice | check item) with no empty cell, and `## References read` lists `assessment.md`. Content that serves no row gets cut.
 4. **Sequence and chunk.** One new idea per segment. Each segment ends with the learner producing something. For complex skills, sequence whole tasks simple → complex rather than all parts first.
-   - Done when: no segment introduces more than one new concept before a learner response.
-5. **Instruction.** Pick the method per segment from the routing table below. Example before abstraction; every step of a worked solution shown with its reason; misconceptions named and refuted.
-   - Done when: every segment's method matches its content type and the traps check passes.
-6. **Practice and review.** Retrieval after every chunk with answers hidden until the learner commits. High-information feedback on every item. Cumulative and spaced review across sessions; interleaving only for confusable types after blocked introduction. See [practice](references/practice.md).
-   - Done when: every objective is retrieved at least twice, at least once in a later session, and every item has feedback that explains why.
-7. **Verify.** Check every factual claim and every answer key (run code, compute, cite). Then run the review in [rubric](references/rubric.md) via a subagent given only the material and the rubric. If the user opts in, also run the [cold learner](references/cold-learner.md) simulation.
-   - Done when: every rubric item is pass or has a logged fix applied.
+   - Done when: `## Sequence` lists the segments, each with its one new idea and the learner response that ends it.
+5. **Instruction.** Read [instruction](references/instruction.md). Pick the method per segment from the routing table below. Example before abstraction; every step of a worked solution shown with its reason; misconceptions named and refuted.
+   - Done when: every segment's method matches its content type, the traps check passes, and `## References read` lists `instruction.md`.
+6. **Practice and review.** Read [practice](references/practice.md). Retrieval after every chunk with answers hidden until the learner commits. High-information feedback on every item. Cumulative and spaced review across sessions; interleaving only for confusable types after blocked introduction.
+   - Done when: every objective is retrieved at least twice, at least once in a later session (name the later lesson or review in `## Sequence`), every item has feedback that explains why, and `## References read` lists `practice.md`.
+7. **Verify.** Check every factual claim and every answer key (run code, compute, cite), logging each under `## Verified claims` with how it was checked. Then run the review in [rubric](references/rubric.md):
+   1. Reviewer: a subagent given only the material and the rubric. Subagents usually need the user's say-so: ask once per workspace ("May I run a rubric review subagent on each lesson?") and record the answer where the host skill keeps notes (e.g. `NOTES.md`).
+   2. If the user declines, or subagents are unavailable, run the rubric yourself, item by item.
+   3. If the user opts in, also run the [cold learner](references/cold-learner.md) simulation.
+   - Done when: `## Rubric` lists all 26 items as pass / fail / n.a., every fail has a logged fix applied, and `## References read` lists `rubric.md`.
 
 ## Routing by content type
 
@@ -68,14 +91,14 @@ When teaching interactively instead of producing a document, read [tutoring](ref
 
 ## References
 
-Load on demand:
+The steps above name which file each one reads. What each holds:
 
-- [design](references/design.md): learner model, diagnostics, objectives, knowledge components, alignment, document types, whole-task sequencing. Read during steps 1-4.
-- [instruction](references/instruction.md): worked examples, fading, concreteness fading, contrasting cases, analogies, misconceptions, multimedia layout. Read during step 5.
-- [practice](references/practice.md): retrieval, spacing schedules, interleaving, generation, prequestions, feedback. Read during step 6.
-- [assessment](references/assessment.md): item writing, distractors, feedback content, rubrics, mastery checks, transfer items. Read during steps 3 and 6.
-- [motivation](references/motivation.md): relevance, expectancy, autonomy, goals, metacognition, difficulty framing.
-- [myths](references/myths.md): debunked and contested claims, numbers not to quote.
+- [design](references/design.md): learner model, diagnostics, objectives, knowledge components, alignment, document types, whole-task sequencing.
+- [instruction](references/instruction.md): worked examples, fading, concreteness fading, contrasting cases, analogies, misconceptions, multimedia layout.
+- [practice](references/practice.md): retrieval, spacing schedules, interleaving, generation, prequestions, feedback.
+- [assessment](references/assessment.md): item writing, distractors, feedback content, rubrics, mastery checks, transfer items.
+- [motivation](references/motivation.md): relevance, expectancy, autonomy, goals, metacognition, difficulty framing. Read when routing sends a habit or motivation-heavy objective here.
+- [myths](references/myths.md): debunked and contested claims, numbers not to quote. Read before citing any effect size.
 - [rubric](references/rubric.md) and [cold learner](references/cold-learner.md): step 7.
 
 Evidence behind every rule: `../../research/INDEX.md` (one file per technique with sources and verification notes). Open the relevant file when a rule's scope is unclear for the case in front of you.

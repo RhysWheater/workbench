@@ -116,7 +116,7 @@ Skills about *how to work* — planning, domain modelling, and method. Derived f
 
 ### Coding standards
 
-Not a plugin. [`templates/CODING_STANDARDS.md`](templates/CODING_STANDARDS.md) holds judgement-call rules (Python, AWS) for `/code-review`'s Standards axis. Copy into a repo root (or point the repo's `CODING_STANDARDS.md` at it). Mechanical rules go in linters/CI instead.
+Not a plugin. [`templates/CODING_STANDARDS.md`](templates/CODING_STANDARDS.md) holds judgement-call rules (General, Hooks, Python, AWS) for `/code-review`'s Standards axis. Copy into a repo root (or point the repo's `CODING_STANDARDS.md` at it). Mechanical rules go in linters/CI instead. Workbench itself follows it via the root `CODING_STANDARDS.md`.
 
 ### `teaching`
 
