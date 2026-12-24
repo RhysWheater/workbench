@@ -1,8 +1,10 @@
 # Review rubric
 
-Workflow step 7. Dispatch a subagent with only the material and this file, so its read is not anchored on the author's intent. Brief it: "Review this teaching material against the rubric. For every item, report pass / fail / n.a., the location of each failure, and a concrete fix. Do not rewrite the material."
+Workflow step 7. With the user's permission (see step 7), dispatch a subagent with only the material and this file, so its read is not anchored on the author's intent. Brief it: "Review this teaching material against the rubric. For every item, report pass / fail / n.a., the location of each failure, and a concrete fix. Do not rewrite the material."
 
-Then apply the fixes and record any item left failing, with the reason.
+Without permission, run the rubric yourself: reread the material as a reviewer, one item at a time.
+
+Then apply the fixes and write every item's result, and any item left failing with the reason, under `## Rubric` in the plan file.
 
 ## Alignment
 

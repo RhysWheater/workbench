@@ -128,6 +128,19 @@ for p in "${plugins[@]}"; do
   [[ -d $REPO_ROOT/plugins/$p ]] || die "unknown plugin: $p (available: ${available[*]})"
 done
 
+# Claude Code hooks are shell scripts; each plugin lists the commands they need in hooks/requires.
+# A missing one would make the hooks exit early at runtime, so refuse to install without it.
+if ((claude)) && [[ $action == install ]]; then
+  for p in "${plugins[@]}"; do
+    req=$REPO_ROOT/plugins/$p/hooks/requires
+    [[ -f $req ]] || continue
+    while IFS= read -r cmd; do
+      [[ -z $cmd || $cmd == \#* ]] && continue
+      has "$cmd" || die "$p's hooks need '$cmd', which is not installed (e.g. sudo apt install $cmd)"
+    done <"$req"
+  done
+fi
+
 source_repo=$REPO; ((dev)) && source_repo=$REPO_ROOT
 omp_hook_name() {   # omp catalog entry for plugins/<p>/omp, if any
   [[ -f $OMP_CATALOG ]] || return 0

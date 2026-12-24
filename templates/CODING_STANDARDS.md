@@ -2,6 +2,59 @@
 
 Judgement-call rules enforced by `/code-review` (Standards axis). Mechanical rules belong in linters/CI, not here.
 
+## General
+
+### GEN-1. Fail loudly: every failure reaches someone who can act on it
+
+**Do:** When code cannot do its job (a missing dependency, a parse error, a failed call), surface it to whoever can fix it: raise, exit non-zero, or print a message that reaches the user or agent. Make "deliberately inactive" (nothing to do here) and "broken" (could not check) take visibly different paths.
+
+**Don't:** Swallow errors (`|| true`, `2>/dev/null`, bare `except: pass`, an empty `catch`) or let a broken path exit the same way as a quiet success.
+
+**Why:** A silent failure looks like success. The teaching plugin's hooks needed `jq`; without it they crashed on the first line, exited quietly, and the pedagogy reminder never fired for a whole session. Nobody could tell the hooks were off.
+
+```bash
+# Good — a missing dependency is reported where the agent and user see it
+if ! command -v jq >/dev/null; then
+  echo "plugin: jq is not installed, so its hooks are off. Install jq." >&2
+  exit 0   # or exit 2 where the harness should block
+fi
+
+# Bad — fails on the first line; the harness sees a quiet no-op
+event=$(jq -r '.hook_event_name' <<<"$input")
+```
+
+**Hooks:** a hook's output is often hidden. Choose the channel the harness shows: model-visible context (`additionalContext`, stdout on `UserPromptSubmit`), a block reason, or stderr with a non-zero exit. Plain stderr with exit 0 may never be seen.
+
+**Acceptable silence:** a branch that ran and correctly found nothing to do (wrong event, file out of scope).
+
+---
+
+## Hooks
+
+### HOOK-1. Every deterministic hook script ships with tests
+
+**Do:** Give every hook script (shell, or a TS/JS harness extension) a committed test that runs it on recorded event inputs and checks its output. Cover every branch:
+- fires: the event it exists for gives the expected output
+- stays silent: an unrelated event gives no output
+- each guard: loop guards (`stop_hook_active`, once-per-session flags) and scope filters
+- each failure path from GEN-1, such as a missing dependency or unreadable file
+
+Run the tests from one committed command, and update them in the same change as the hook.
+
+**Don't:** Ship a hook tested only by hand, only in a live session, or with throwaway commands that are not committed.
+
+**Why:** Hooks fire in the background, so a broken hook looks the same as a hook with nothing to say. Only a test that feeds it known input shows the difference. A hook change without a matching test change fails review.
+
+```bash
+# Good — committed, one case per branch, fails loudly on a mismatch
+out=$(jq -n '{hook_event_name:"UserPromptSubmit",prompt:"/teach x"}' | hooks/load-pedagogy.sh)
+grep -q 'Invoke the teaching:pedagogy skill' <<<"$out" || { echo "FAIL: /teach prompt"; exit 1; }
+out=$(jq -n '{hook_event_name:"UserPromptSubmit",prompt:"hi",cwd:"/tmp"}' | hooks/load-pedagogy.sh)
+[[ -z $out ]] || { echo "FAIL: unrelated prompt not silent"; exit 1; }
+```
+
+---
+
 ## Python
 
 ### PY-1. Signal failure with exceptions, not return values

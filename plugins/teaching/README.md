@@ -5,10 +5,13 @@ Claude Code plugin with one skill, `pedagogy`: evidence-based instructional desi
 ## Layout
 
 - `skills/pedagogy/SKILL.md`: 7-step design workflow, routing by content type, LLM-default traps.
-- `skills/pedagogy/references/`: design, instruction, practice, assessment, motivation, myths, tutoring, review rubric, cold-learner simulation. Loaded on demand.
-- `hooks/`: Claude Code. When any `teach` skill starts (Skill tool or typed `/teach`), injects a reminder to load `pedagogy`. Silent otherwise. Needs `jq`.
-- `index.ts` + `package.json`: the same Companion Hook as an OpenCode plugin. Typed `@teach` adds `pedagogy` to the prompt; `skill("teach")` gets pedagogy's body appended.
-- `omp/`: the same Companion Hook as a hook-only omp extension (listed in `.omp-plugin/marketplace.json` as `teaching-hook`). On `/skill:teach` it injects pedagogy's body before the agent starts; a model `read` of `skill://teach` gets it as additional context.
+- `skills/pedagogy/references/`: design, instruction, practice, assessment, motivation, myths, tutoring, review rubric, cold-learner simulation. Each workflow step names the file it reads.
+- `hooks/`: Claude Code. Needs the commands in `hooks/requires` (`jq`).
+  - `check-deps.sh`: on `SessionStart`, tells the user (`systemMessage`) and agent when a required command is missing, since every other hook is off without it. `scripts/install.sh` refuses to install for Claude Code without them.
+  - `load-pedagogy.sh`: when any `teach` skill starts (Skill tool or typed `/teach`), injects a reminder to load `pedagogy`. On every later prompt inside a teach workspace (a folder, or direct subfolder of the cwd, holding `MISSION.md` and `lessons/`), injects a one-line workflow reminder. Silent otherwise.
+  - `check-plan.sh`: every lesson in `lessons/` needs a `<lesson>.plan.md` with a filled `## Rubric` section. Flags a gap after a `Write`/`Edit` of a lesson, and blocks `Stop` once while any lesson in the workspace has one.
+- `index.ts` + `package.json`: the same Companion Hook as an OpenCode plugin. Typed `@teach` adds `pedagogy` to the prompt; `skill("teach")` gets pedagogy's body appended. Same workspace checks as `hooks/`: a reminder on each turn's first step (`experimental.step`), a note appended to any tool result that touches a lesson with a plan-file gap, and one synthetic message before idle (`experimental.idle`) while a gap remains.
+- `omp/`: the same Companion Hook as a hook-only omp extension (listed in `.omp-plugin/marketplace.json` as `teaching-hook`). On `/skill:teach` it injects pedagogy's body before the agent starts; a model `read` of `skill://teach` gets it as additional context. Same workspace checks as `hooks/`: a hidden reminder message on each prompt, `additionalContext` after a `write`/`edit` of a lesson with a gap, and a `session_stop` block once while a gap remains.
 - `dependencies.json`: upstream `teach` (mattpocock/skills), installed by `scripts/install.sh`.
 - `research/`: the evidence base. One file per technique (~117), tagged strong / moderate / weak / contested / debunked. Start at `research/INDEX.md`. Files marked ✓ had key claims checked against primary text.
 
@@ -24,3 +27,7 @@ Other harnesses: `scripts/install.sh teaching` (see the root README).
 ## Caveats
 
 Most research files were compiled from search-result summaries; only the ✓ files had their key numbers checked against primary sources. Paywalled and bot-blocked sources (PubMed, Springer, SAGE) limited verification.
+
+## Tests
+
+`tests/run.sh` (after `npm install` here): `tests/hooks.test.sh` covers every branch of the Claude Code hooks, including a missing `jq`; `tests/harness-hooks.test.mjs` typechecks and covers the OpenCode and omp hooks. `scripts/test.sh` at the repo root runs it with `shellcheck`, as does CI (`.github/workflows/test.yml`).
