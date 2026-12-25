@@ -37,4 +37,4 @@ Most research files were compiled from search-result summaries; only the ✓ fil
 
 ## Tests
 
-`tests/run.sh` (after `npm install` here): `tests/hooks.test.sh` covers every branch of the Claude Code hooks, including a missing `jq` or `node`; `tests/lessons.test.mjs` covers the lesson server and submissions; `tests/harness-hooks.test.mjs` typechecks and covers the OpenCode and omp hooks. `scripts/test.sh` at the repo root runs it with `shellcheck`, as does CI (`.github/workflows/test.yml`).
+`tests/run.sh` (after `npm install` here): `tests/hooks.test.sh` covers every branch of the Claude Code hooks, including a missing `jq` or `node`; `tests/lessons.test.mjs` covers the lesson server and submissions; `tests/lesson-page.test.mjs` covers the quiz and submit panel in a simulated page (jsdom); `tests/harness-hooks.test.mjs` typechecks and covers the OpenCode and omp hooks. `scripts/test.sh` at the repo root runs it with `shellcheck`, as does CI (`.github/workflows/test.yml`).

@@ -59,7 +59,7 @@ How each harness is handled ([ADR 0003](docs/adr/0003-install-script-single-entr
    ```json
    { "name": "<name>", "source": "./plugins/<name>" }
    ```
-3. Run `./scripts/bump-and-publish.sh major` to bump, clear cache, and push.
+3. Run `./scripts/bump-and-publish.sh major` to bump and push (commit your changes first).
 4. In a new Claude Code session:
    ```
    /plugin marketplace update rhys-workbench
@@ -76,7 +76,7 @@ The plugin system caches by version number. Adding or changing skills without bu
 ./scripts/bump-and-publish.sh major  # for breaking changes
 ```
 
-This bumps every `plugin.json` version, nukes the local cache (`~/.claude/plugins/cache/rhys-workbench/`), commits, and pushes. Start a new Claude Code session afterwards.
+Commit your changes first; it stops if any are uncommitted. It bumps every `plugin.json` version, commits, and pushes. Once that is on `main`, run `/plugin marketplace update rhys-workbench`, update the plugins, and start a new Claude Code session.
 
 ### Manual alternative (not recommended)
 
@@ -132,7 +132,7 @@ skills/
 ├── .claude-plugin/
 │   └── marketplace.json        # marketplace manifest
 ├── scripts/
-│   └── bump-and-publish.sh     # version bump + cache clear + push
+│   └── bump-and-publish.sh     # version bump + push
 ├── templates/
 │   └── CODING_STANDARDS.md     # copy into repos for /code-review
 └── plugins/
