@@ -1,6 +1,6 @@
 {
   "name": "teaching",
-  "version": "4.4.0",
+  "version": "5.0.0",
   "description": "Learn a topic over many sessions with teach-me (lessons with a submit button), plus evidence-based pedagogy for agents that write teaching materials: design workflow, technique references, review rubric, and the research behind them.",
   "author": {
     "name": "RhysWheater"

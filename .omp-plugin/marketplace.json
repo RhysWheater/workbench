@@ -8,7 +8,7 @@
     {
       "name": "teaching-hook",
       "source": "./plugins/teaching/omp",
-      "version": "0.3.0",
+      "version": "1.0.0",
       "description": "Loads the pedagogy skill whenever teach-me starts."
     }
   ]
