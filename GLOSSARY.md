@@ -24,14 +24,22 @@ _Avoid_: package, pack
 **Upstream Skill**: A skill owned by an external repo. Never edited locally, so its updates keep flowing.
 _Avoid_: third-party skill, vendored skill
 
+**Forked Skill**: A local skill that began as a copy of an Upstream Skill and is now edited here. Upstream changes reach it only when ported by hand.
+_Avoid_: vendored skill, override
+
 **Harness Adapter**: The per-Harness rule for how the install script installs a Plugin: the Harness's native installer where one exists, otherwise the `skills` CLI.
 _Avoid_: driver, backend
 
 **Skill Library**: A git repo of Upstream Skills that a Plugin can declare as a dependency.
 _Avoid_: skill pack, skills repo
 
-**Companion Skill**: A local skill that modifies part of an Upstream Skill's behaviour without forking it.
+**Companion Skill**: A local skill that supplies or changes part of another skill's behaviour while staying separate from it. The other skill may be an Upstream Skill or a Forked Skill.
 _Avoid_: overlay, patch, wrapper, extension
 
-**Companion Hook**: A harness hook that guarantees a Companion Skill is loaded whenever its Upstream Skill starts.
+**Companion Hook**: A harness hook that guarantees a Companion Skill is loaded whenever the skill it accompanies starts.
 _Avoid_: reminder, trigger
+
+## Teaching
+
+**Submission**: A learner's answers to one lesson, sent to the agent together. Each attempt is its own Submission.
+_Avoid_: response, result, score

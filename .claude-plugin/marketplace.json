@@ -18,14 +18,7 @@
     },
     {
       "name": "teaching",
-      "source": "./plugins/teaching",
-      "dependencies": [
-        {
-          "name": "mattpocock-skills",
-          "marketplace": "claude-plugins-official",
-          "version": "^1.3.0"
-        }
-      ]
+      "source": "./plugins/teaching"
     }
   ],
   "allowCrossMarketplaceDependenciesOn": [

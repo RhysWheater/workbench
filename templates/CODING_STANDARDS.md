@@ -27,6 +27,16 @@ event=$(jq -r '.hook_event_name' <<<"$input")
 
 **Acceptable silence:** a branch that ran and correctly found nothing to do (wrong event, file out of scope).
 
+### GEN-2. A new language needs a technical reason
+
+**Do:** Write new code in a language the repo already uses. If a change adds another, state what the existing ones cannot reasonably do, in the PR or an ADR.
+
+**Don't:** Add a language for convenience, familiarity, or to save a few lines.
+
+**Why:** Each language adds a runtime to install, tooling to run in CI, and something every maintainer must know. The teaching plugin's lesson server was nearly written in Python to save 20-30 lines, in a plugin already tested on Node.
+
+**Acceptable:** a language the platform requires (SQL, CSS, Terraform), or a library with no workable equivalent.
+
 ---
 
 ## Hooks

@@ -1,9 +1,9 @@
-// Companion Hook for omp (see docs/adr/0001, 0003): guarantees the pedagogy
-// Companion Skill loads whenever the upstream teach skill starts, and keeps
+// Companion Hook for omp (see docs/adr/0001, 0003, 0004): guarantees the pedagogy
+// Companion Skill loads whenever the teach-me skill starts, and keeps
 // pedagogy's workflow enforced inside a teach workspace (mirrors hooks/*.sh).
-//   - `/skill:teach`: omp expands it into the prompt before before_agent_start,
+//   - `/skill:teach-me`: omp expands it into the prompt before before_agent_start,
 //     so inject pedagogy's body as a hidden message there.
-//   - Model reads skill://teach: add pedagogy as additionalContext.
+//   - Model reads skill://teach-me: add pedagogy as additionalContext.
 //   - Any other prompt in a teach workspace (cwd, or a direct subfolder, holding
 //     MISSION.md and lessons/): inject a one-line workflow reminder.
 //   - write/edit of a lesson: flag a missing plan file or empty `## Rubric`.
@@ -12,10 +12,10 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { extname, join, resolve } from "node:path"
 
 const COMPANION = "pedagogy"
-const INVOKED = /User invoked the "(?:[^"]*\/)?teach" skill/
-const READ_TEACH = /^skill:\/\/(?:[^/]+\/)?teach(?:\/SKILL\.md)?$/
+const INVOKED = /User invoked the "(?:[^"]*\/)?teach-me" skill/
+const READ_TEACH = /^skill:\/\/(?:[^/]+\/)?teach-me(?:\/SKILL\.md)?$/
 const ONGOING =
-  "teach workspace active. For any lesson you write or change this turn: teaching:pedagogy loaded, all 7 workflow steps run, plan file (<lesson>.plan.md) filled. Short lessons, full process."
+  "teach-me workspace active. For any lesson you write or change this turn: teaching:pedagogy loaded, all 7 workflow steps run, plan file (<lesson>.plan.md) filled. Short lessons, full process."
 const FIX =
   'Run the missing pedagogy workflow steps (teaching:pedagogy SKILL.md, "Plan file" and step 7), then fill the plan file:'
 
@@ -69,7 +69,7 @@ export default function (pi: any) {
     }
     const content = readFileSync(skill.filePath, "utf8").replace(/^---\n[\s\S]*?\n---\n/, "")
     return (
-      `teach skill active: apply ${COMPANION} to all lesson content; teach owns workspace/format, ${COMPANION} owns what goes inside.\n` +
+      `teach-me skill active: apply ${COMPANION} to all lesson content; teach-me owns workspace/format, ${COMPANION} owns what goes inside.\n` +
       `[Skill directory: ${skill.baseDir}]\n\n${content}`
     )
   }

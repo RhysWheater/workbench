@@ -1,20 +1,27 @@
 #!/usr/bin/env bash
-# Bump plugin versions, clear the local cache, and push so Claude Code
-# picks up new/changed skills on next session start.
+# Bump plugin versions and push, so Claude Code picks up new/changed skills.
+# Commit your own changes first: this commits only the version bump.
 #
 # Usage:
 #   ./scripts/bump-and-publish.sh [patch|minor|major]  (default: patch)
 #
 # What it does:
 #   1. Bumps the version in every plugin.json (semver component you choose)
-#   2. Deletes the local plugin cache (~/.claude/plugins/cache/rhys-workbench/)
-#   3. Commits and pushes
+#   2. Commits and pushes
+#
+# It leaves the local plugin cache alone: the cache is keyed by version, so a bump is
+# enough, and deleting it breaks the hooks of every running session.
 
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUMP="${1:-patch}"
-CACHE_DIR="$HOME/.claude/plugins/cache/rhys-workbench"
+
+if [ -n "$(git -C "$REPO_ROOT" status --porcelain)" ]; then
+  echo "error: uncommitted changes would be left out of this publish; commit or stash them first:" >&2
+  git -C "$REPO_ROOT" status --short >&2
+  exit 1
+fi
 
 bump_version() {
   local ver="$1"
@@ -53,14 +60,6 @@ if [ -f "$OMP_CATALOG" ]; then
   done
 fi
 
-echo "==> Clearing local plugin cache"
-if [ -d "$CACHE_DIR" ]; then
-  rm -rf "$CACHE_DIR"
-  echo "    Deleted $CACHE_DIR"
-else
-  echo "    No cache to clear"
-fi
-
 echo "==> Committing and pushing"
 cd "$REPO_ROOT"
 git add -A plugins/ .omp-plugin/
@@ -68,4 +67,9 @@ git commit -m "Bump plugin versions ($BUMP)"
 git push
 
 echo ""
-echo "Done. Start a new Claude Code session to pick up the changes."
+branch=$(git branch --show-current)
+if [ "$branch" = main ]; then
+  echo "Done. Run '/plugin marketplace update rhys-workbench', update the plugins, then start a new session."
+else
+  echo "Done, on branch '$branch'. The marketplace installs from main, so merge before updating the plugins."
+fi

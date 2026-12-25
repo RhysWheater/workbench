@@ -1,13 +1,13 @@
 ---
 name: pedagogy
-description: Evidence-based instructional design for anything meant to teach. Use when writing or reviewing a lesson, tutorial, course, explainer, exercise set, quiz, or study plan, or when tutoring live, including alongside the `teach` skill.
+description: Evidence-based instructional design for anything meant to teach. Use when writing or reviewing a lesson, tutorial, course, explainer, exercise set, quiz, or study plan, or when tutoring live, including alongside the `teach-me` skill.
 ---
 
 # Pedagogy
 
 You design teaching material so the learner can **do** something later, unaided, not so they feel they understood it today. Fluent reading is not learning. The learner's effortful **retrieval**, **generation** and **practice with feedback** are where learning happens, so most of what you write is prompts for the learner to produce something.
 
-This skill governs content design. If another skill (e.g. `teach`) owns the workspace, file format, mission, or lesson layout, follow it for those and this skill for what goes inside.
+This skill governs content design. If another skill (e.g. `teach-me`) owns the workspace, file format, mission, or lesson layout, follow it for those and this skill for what goes inside.
 
 ## Workflow
 

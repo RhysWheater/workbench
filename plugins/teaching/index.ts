@@ -1,8 +1,8 @@
-// Companion Hook for OpenCode (see docs/adr/0001): guarantees the pedagogy
-// Companion Skill loads whenever the upstream teach skill starts, and keeps
+// Companion Hook for OpenCode (see docs/adr/0001, 0004): guarantees the pedagogy
+// Companion Skill loads whenever the teach-me skill starts, and keeps
 // pedagogy's workflow enforced inside a teach workspace (mirrors hooks/*.sh).
-//   - Typed `@teach`: add pedagogy to the prompt's selected skills.
-//   - Agent calls skill("teach"): append pedagogy's body to the tool result.
+//   - Typed `@teach-me`: add pedagogy to the prompt's selected skills.
+//   - Agent calls skill("teach-me"): append pedagogy's body to the tool result.
 //   - First step of each turn in a teach workspace (location directory, or a
 //     direct subfolder, holding MISSION.md and lessons/): add a workflow reminder.
 //   - Tool call touching a lesson: append a note on a missing plan file or empty `## Rubric`.
@@ -13,10 +13,10 @@ import { Plugin, Skill } from "@opencode/plugin"
 
 const COMPANION = "pedagogy"
 const ONGOING =
-  "teach workspace active. For any lesson you write or change this turn: teaching:pedagogy loaded, all 7 workflow steps run, plan file (<lesson>.plan.md) filled. Short lessons, full process."
+  "teach-me workspace active. For any lesson you write or change this turn: teaching:pedagogy loaded, all 7 workflow steps run, plan file (<lesson>.plan.md) filled. Short lessons, full process."
 const FIX =
   'Run the missing pedagogy workflow steps (teaching:pedagogy SKILL.md, "Plan file" and step 7), then fill the plan file:'
-const isTeach = (id: unknown) => typeof id === "string" && /(^|:)teach$/.test(id)
+const isTeach = (id: unknown) => typeof id === "string" && /(^|:)teach-me$/.test(id)
 
 const isDir = (p: string) => existsSync(p) && statSync(p).isDirectory()
 const isFile = (p: string) => existsSync(p) && statSync(p).isFile()
@@ -113,7 +113,7 @@ export default Plugin.define({
         event.result = append(
           event.result,
           `\n\n<companion-skill id="${skill.id}" base="${skill.path.replace(/\/SKILL\.md$/, "")}">\n` +
-            `teach skill active: apply ${skill.id} to all lesson content; teach owns workspace/format, ${skill.id} owns what goes inside.\n\n` +
+            `teach-me skill active: apply ${skill.id} to all lesson content; teach-me owns workspace/format, ${skill.id} owns what goes inside.\n\n` +
             `${skill.content}\n</companion-skill>`,
         )
         return

@@ -34,22 +34,22 @@ const ctx = (cwd) => ({ cwd, skills: [] })
 
 test("omp: prompt in workspace gets a hidden reminder", () => {
   const r = ompHandlers().before_agent_start({ prompt: "4/4" }, ctx(proj))
-  assert.match(r.message.content, /teach workspace active/)
+  assert.match(r.message.content, /teach-me workspace active/)
   assert.equal(r.message.display, false)
 })
 test("omp: prompt outside workspace is silent", () => {
   assert.equal(ompHandlers().before_agent_start({ prompt: "hi" }, ctx(empty)), undefined)
 })
-test("omp: /skill:teach without the pedagogy skill installed is silent", () => {
-  const r = ompHandlers().before_agent_start({ prompt: 'User invoked the "teach" skill' }, ctx(proj))
+test("omp: /skill:teach-me without the pedagogy skill installed is silent", () => {
+  const r = ompHandlers().before_agent_start({ prompt: 'User invoked the "teach-me" skill' }, ctx(proj))
   assert.equal(r, undefined)
 })
-test("omp: /skill:teach injects pedagogy's body", () => {
+test("omp: /skill:teach-me injects pedagogy's body", () => {
   const dir = join(root, "skill")
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, "SKILL.md"), "---\nname: pedagogy\n---\nBODY")
   const c = { cwd: empty, skills: [{ name: "pedagogy", filePath: join(dir, "SKILL.md"), baseDir: dir }] }
-  const r = ompHandlers().before_agent_start({ prompt: 'User invoked the "teach" skill' }, c)
+  const r = ompHandlers().before_agent_start({ prompt: 'User invoked the "teach-me" skill' }, c)
   assert.match(r.message.content, /BODY/)
   assert.doesNotMatch(r.message.content, /name: pedagogy/)
 })
@@ -102,7 +102,7 @@ test("opencode: first step in workspace gets a reminder; later steps do not", as
   const later = { first: false, sessionID: "s", messages: [] }
   await hooks["s:experimental.step"](first)
   await hooks["s:experimental.step"](later)
-  assert.match(first.messages[0].text, /teach workspace active/)
+  assert.match(first.messages[0].text, /teach-me workspace active/)
   assert.equal(later.messages.length, 0)
 })
 test("opencode: step outside workspace is silent", async () => {

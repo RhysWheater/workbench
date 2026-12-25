@@ -27,7 +27,7 @@ Then apply the fixes and write every item's result, and any item left failing wi
 ## Practice
 
 13. Retrieval after every chunk; answers hidden until the learner commits.
-14. Every item has feedback: answer, why, what the wrong answer suggests, what to do next.
+14. Every item has feedback: answer, why, what the wrong answer suggests, what to do next. A written item submitted to a tutor (`class="written"` in a `teach-me` lesson) passes without in-page feedback: its model answer lives in the plan file.
 15. Earlier material recurs in later practice; a spaced review schedule or due-tagged item bank is included for multi-session material.
 16. Interleaving is used only for confusable types, after blocked introduction; not for vocabulary or word lists.
 17. Difficulty targets mostly-successful attempts, with cues or hints available rather than retrieval removed.

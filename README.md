@@ -59,7 +59,7 @@ How each harness is handled ([ADR 0003](docs/adr/0003-install-script-single-entr
    ```json
    { "name": "<name>", "source": "./plugins/<name>" }
    ```
-3. Run `./scripts/bump-and-publish.sh major` to bump, clear cache, and push.
+3. Run `./scripts/bump-and-publish.sh major` to bump and push (commit your changes first).
 4. In a new Claude Code session:
    ```
    /plugin marketplace update rhys-workbench
@@ -76,7 +76,7 @@ The plugin system caches by version number. Adding or changing skills without bu
 ./scripts/bump-and-publish.sh major  # for breaking changes
 ```
 
-This bumps every `plugin.json` version, nukes the local cache (`~/.claude/plugins/cache/rhys-workbench/`), commits, and pushes. Start a new Claude Code session afterwards.
+Commit your changes first; it stops if any are uncommitted. It bumps every `plugin.json` version, commits, and pushes. Once that is on `main`, run `/plugin marketplace update rhys-workbench`, update the plugins, and start a new Claude Code session.
 
 ### Manual alternative (not recommended)
 
@@ -120,8 +120,9 @@ Not a plugin. [`templates/CODING_STANDARDS.md`](templates/CODING_STANDARDS.md) h
 
 ### `teaching`
 
-Evidence-based pedagogy for agents that write teaching materials. Designed to run alongside `teach` skills: `teach` owns workspace and format, `pedagogy` owns what goes inside.
+Learning over many sessions, and evidence-based pedagogy for agents that write teaching materials. `teach-me` owns the workspace, `pedagogy` owns what goes inside a lesson. Needs `jq` and `node`.
 
+- **`teach-me`** (`/teaching:teach-me`): Learn a topic in a stateful workspace of short HTML lessons. A local server delivers them, and one Submit button sends your answers to the agent, which gives feedback in chat. Forked from Matt Pocock's `teach` (MIT); see [ADR 0004](docs/adr/0004-fork-teach-as-teach-me.md).
 - **`pedagogy`** (`/teaching:pedagogy`) — Instructional design for lessons, tutorials, courses, quizzes, study plans, and live tutoring. 7-step design workflow, routing by content type, LLM-default traps, on-demand technique references (design, instruction, practice, assessment, motivation, myths, tutoring), review rubric, and cold-learner simulation. Backed by `research/` (~117 technique files tagged strong / moderate / weak / contested / debunked; start at `research/INDEX.md`).
 
 ## Layout
@@ -131,7 +132,7 @@ skills/
 ├── .claude-plugin/
 │   └── marketplace.json        # marketplace manifest
 ├── scripts/
-│   └── bump-and-publish.sh     # version bump + cache clear + push
+│   └── bump-and-publish.sh     # version bump + push
 ├── templates/
 │   └── CODING_STANDARDS.md     # copy into repos for /code-review
 └── plugins/
@@ -159,7 +160,13 @@ skills/
         │   └── plugin.json      # plugin manifest
         ├── research/            # evidence base, one file per technique
         └── skills/
-            └── pedagogy/
-                ├── SKILL.md     # design workflow + routing
-                └── references/  # technique refs, rubric, cold-learner sim
+            ├── pedagogy/
+            │   ├── SKILL.md     # design workflow + routing
+            │   └── references/  # technique refs, rubric, cold-learner sim
+            └── teach-me/
+                ├── SKILL.md     # teaching workspace, lessons, submissions
+                ├── LICENSE
+                ├── *-FORMAT.md  # mission, resources, learning records
+                ├── scripts/     # lesson server
+                └── assets/      # quiz + submit component, starter stylesheet
 ```

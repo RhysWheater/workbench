@@ -1,3 +1,4 @@
-# Commands the Claude Code hooks need at runtime. Checked by hooks/check-deps.sh
-# (every session) and scripts/install.sh (at install).
+# Commands this plugin needs at runtime: jq for the hooks, node for teach-me's lesson server.
+# Checked by hooks/check-deps.sh (every session) and scripts/install.sh (at install).
 jq
+node

@@ -1,0 +1,46 @@
+/* teach-me component: styles for lesson.js. Dark by default, light in print.
+   Copied into each workspace by scripts/lessons.mjs, which overwrites it on update: do not edit the copy.
+   Load it before style.css. Override by setting the variables (--ink, --panel, --accent, ...) there. */
+.quiz, .written, .submit {
+  margin: 1.5rem 0; padding: 1rem 1.2rem; border-radius: 6px;
+  background: var(--panel, #232320); color: var(--ink, #e6e3da);
+  border: 1px solid var(--rule, #3a3a36);
+}
+.quiz .q, .written .q { margin: 0 0 .8rem; font-weight: 600; }
+.quiz .opt {
+  display: block; width: 100%; margin: .4rem 0; padding: .55rem .8rem; text-align: left;
+  font: inherit; color: inherit; cursor: pointer; border-radius: 4px;
+  background: var(--panel2, #2a2a26); border: 1px solid var(--rule, #3a3a36);
+}
+.quiz .opt:hover:enabled { border-color: var(--accent, #e0915c); }
+.quiz .opt:disabled { cursor: default; color: inherit; }
+.quiz .opt.right { background: var(--okbg, #1f3320); border-color: var(--ok, #7cc47c); }
+.quiz .opt.wrong { background: var(--badbg, #3a2020); border-color: var(--bad, #e07a7a); }
+.quiz .opt.right::after { content: " ✓"; color: var(--ok, #7cc47c); }
+.quiz .opt.wrong::after { content: " ✗"; color: var(--bad, #e07a7a); }
+.quiz .fb { display: none; margin: .6rem 0 0; }
+.quiz .fb.show { display: block; }
+.written textarea, .submit .manual {
+  display: block; box-sizing: border-box; width: 100%; min-height: 7rem; padding: .6rem .8rem; resize: vertical;
+  font: inherit; color: inherit; border-radius: 4px;
+  background: var(--paper, #1a1a18); border: 1px solid var(--rule, #3a3a36);
+}
+.submit .send {
+  padding: .6rem 1.4rem; font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 4px;
+  background: var(--accent, #e0915c); color: var(--paper, #1a1a18);
+}
+.submit .send:disabled { opacity: .5; cursor: default; }
+.submit .offline {
+  margin: 0 0 .9rem; padding: .5rem .8rem; border-radius: 4px;
+  background: var(--badbg, #3a2020); border: 1px solid var(--bad, #e07a7a);
+}
+.submit .status { margin: .7rem 0 0; }
+.submit .status:empty { display: none; }
+.submit .manual { margin-top: .7rem; }
+.quiz :focus-visible, .written :focus-visible, .submit :focus-visible { outline: 2px solid var(--accent, #e0915c); outline-offset: 2px; }
+.submit [hidden] { display: none; }
+@media print {
+  .quiz, .written { background: none; color: #111; border-color: #999; break-inside: avoid; }
+  .quiz .opt, .written textarea { background: none; color: #111; border-color: #999; }
+  .submit { display: none; }
+}
