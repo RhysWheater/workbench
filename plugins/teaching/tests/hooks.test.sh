@@ -36,24 +36,28 @@ run() { local script=$1; shift; jq -n "$@" | "$hooks/$script" 2>/dev/null; }
 run_nojq() { printf '%s' "$2" | env PATH="$nojq" bash "$hooks/$1" 2>&1; }
 
 # --- load-pedagogy.sh ---
-expect "typed /teach injects load reminder" \
-  "$(run load-pedagogy.sh '{hook_event_name:"UserPromptSubmit",prompt:"/mattpocock-skills:teach x",cwd:"/"}')" \
+expect "typed /teach-me injects load reminder" \
+  "$(run load-pedagogy.sh '{hook_event_name:"UserPromptSubmit",prompt:"/teaching:teach-me x",cwd:"/"}')" \
   "Invoke the teaching:pedagogy skill"
-expect "teach Skill call injects load reminder" \
-  "$(run load-pedagogy.sh '{hook_event_name:"PostToolUse",tool_input:{skill:"teach"}}')" \
+expect "teach-me Skill call injects load reminder" \
+  "$(run load-pedagogy.sh '{hook_event_name:"PostToolUse",tool_input:{skill:"teach-me"}}')" \
   "Invoke the teaching:pedagogy skill"
 expect "other Skill call is silent" \
   "$(run load-pedagogy.sh '{hook_event_name:"PostToolUse",tool_input:{skill:"grilling"}}')" ""
+expect "upstream /teach is left alone" \
+  "$(run load-pedagogy.sh '{hook_event_name:"UserPromptSubmit",prompt:"/mattpocock-skills:teach x",cwd:"/"}')" ""
+expect "upstream teach Skill call is left alone" \
+  "$(run load-pedagogy.sh '{hook_event_name:"PostToolUse",tool_input:{skill:"mattpocock-skills:teach"}}')" ""
 expect "prompt in workspace subfolder injects workflow reminder" \
   "$(run load-pedagogy.sh --arg c "$tmp/proj" '{hook_event_name:"UserPromptSubmit",prompt:"4/4",cwd:$c}')" \
-  "teach workspace active"
+  "teach-me workspace active"
 expect "prompt in workspace root injects workflow reminder" \
   "$(run load-pedagogy.sh --arg c "$ws" '{hook_event_name:"UserPromptSubmit",prompt:"4/4",cwd:$c}')" \
-  "teach workspace active"
+  "teach-me workspace active"
 expect "prompt outside workspace is silent" \
   "$(run load-pedagogy.sh --arg c "$tmp/empty" '{hook_event_name:"UserPromptSubmit",prompt:"hi",cwd:$c}')" ""
-expect "no jq, teach prompt: says hooks are off" \
-  "$(run_nojq load-pedagogy.sh '{"prompt":"/teach x"}')" "jq is not installed"
+expect "no jq, teach-me prompt: says hooks are off" \
+  "$(run_nojq load-pedagogy.sh '{"prompt":"/teach-me x"}')" "jq is not installed"
 expect "no jq, unrelated prompt is silent" \
   "$(run_nojq load-pedagogy.sh '{"prompt":"hi"}')" ""
 
@@ -80,6 +84,13 @@ expect "no jq: check-plan reports on stderr" \
 expect "deps present: silent" "$(echo '{}' | "$hooks/check-deps.sh")" ""
 expect "no jq: systemMessage for user" "$(run_nojq check-deps.sh '{}')" '"systemMessage":"teaching plugin: missing jq'
 expect "no jq: output is valid JSON" "$(run_nojq check-deps.sh '{}' | jq -r .hookSpecificOutput.hookEventName)" "SessionStart"
+
+nonode=$tmp/nonode
+mkdir -p "$nonode"
+for c in bash dirname jq; do ln -s "$(command -v "$c")" "$nonode/$c"; done
+out=$(echo '{}' | env PATH="$nonode" bash "$hooks/check-deps.sh")
+expect "no node: names the lesson server" "$(jq -r .systemMessage <<<"$out")" "lesson server cannot run"
+expect "no node: does not claim hooks are off" "$(grep -F 'hooks are off' <<<"$out")" ""
 
 echo "hooks.test.sh: $passes passed, $fails failed"
 ((fails == 0))

@@ -128,15 +128,15 @@ for p in "${plugins[@]}"; do
   [[ -d $REPO_ROOT/plugins/$p ]] || die "unknown plugin: $p (available: ${available[*]})"
 done
 
-# Claude Code hooks are shell scripts; each plugin lists the commands they need in hooks/requires.
-# A missing one would make the hooks exit early at runtime, so refuse to install without it.
+# Each plugin lists the commands its hooks and skill scripts need in hooks/requires.
+# A missing one would switch those off at runtime, so refuse to install without it.
 if ((claude)) && [[ $action == install ]]; then
   for p in "${plugins[@]}"; do
     req=$REPO_ROOT/plugins/$p/hooks/requires
     [[ -f $req ]] || continue
     while IFS= read -r cmd; do
       [[ -z $cmd || $cmd == \#* ]] && continue
-      has "$cmd" || die "$p's hooks need '$cmd', which is not installed (e.g. sudo apt install $cmd)"
+      has "$cmd" || die "$p needs '$cmd', which is not installed"
     done <"$req"
   done
 fi

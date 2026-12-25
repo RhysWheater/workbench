@@ -1,10 +1,10 @@
 {
   "name": "teaching",
   "version": "4.4.0",
-  "description": "Evidence-based pedagogy for agents that write teaching materials: design workflow, technique references, review rubric, and the research behind them.",
+  "description": "Learn a topic over many sessions with teach-me (lessons with a submit button), plus evidence-based pedagogy for agents that write teaching materials: design workflow, technique references, review rubric, and the research behind them.",
   "author": {
     "name": "RhysWheater"
   },
   "keywords": ["teaching", "pedagogy", "learning-science", "instructional-design"],
-  "skills": ["./skills/pedagogy"]
+  "skills": ["./skills/pedagogy", "./skills/teach-me"]
 }
