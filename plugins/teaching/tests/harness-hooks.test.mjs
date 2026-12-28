@@ -2,7 +2,7 @@
 // Runs the compiled output in .test-out against fake harness objects and a throwaway
 // teach workspace. Build first: `npx tsc` in plugins/teaching (tests/run.sh does this).
 import assert from "node:assert/strict"
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { after, test } from "node:test"
@@ -14,14 +14,27 @@ const { default: opencode } = await import(new URL("index.js", out).href)
 const root = mkdtempSync(join(tmpdir(), "teaching-hooks-"))
 after(() => rmSync(root, { recursive: true, force: true }))
 const proj = join(root, "proj")
-const ws = join(proj, "learn")
+const ws = join(proj, "learn", "topic")
 const empty = join(root, "empty")
 mkdirSync(join(ws, "lessons"), { recursive: true })
 mkdirSync(empty)
 writeFileSync(join(ws, "MISSION.md"), "")
 writeFileSync(join(ws, "lessons", "0001-a.html"), "")
 const plan = join(ws, "lessons", "0001-a.plan.md")
-const lessonRel = "learn/lessons/0001-a.html"
+const lessonRel = "learn/topic/lessons/0001-a.html"
+mkdirSync(join(proj, ".git"))
+mkdirSync(join(proj, "src"))
+const lesson = join(proj, lessonRel)
+const setAge = (seconds) => utimesSync(lesson, Date.now() / 1000 - seconds, Date.now() / 1000 - seconds)
+const CHANGED = -60 // stamped ahead of the clock, so later than any session start in these tests
+setAge(CHANGED)
+// A workspace outside learn/<topic>/, holding one lesson with a filled plan.
+const stray = join(proj, "stray")
+mkdirSync(join(stray, "lessons"), { recursive: true })
+writeFileSync(join(stray, "MISSION.md"), "")
+writeFileSync(join(stray, "lessons", "0001-a.html"), "")
+writeFileSync(join(stray, "lessons", "0001-a.plan.md"), "## Rubric\n1. pass\n")
+const strayRel = "stray/lessons/0001-a.html"
 const setPlan = (text) => (text === undefined ? rmSync(plan, { force: true }) : writeFileSync(plan, text))
 
 // --- omp ---
@@ -80,6 +93,27 @@ test("omp: filled plan is silent", () => {
   const h = ompHandlers()
   assert.equal(h.session_stop({ stop_hook_active: false }, ctx(proj)), undefined)
   assert.equal(h.tool_result({ toolName: "edit", input: { path: lessonRel }, isError: false }, ctx(proj)), undefined)
+})
+
+test("omp: workspaces are found from lessons/ and from a repo subfolder", () => {
+  for (const cwd of [join(ws, "lessons"), join(proj, "src")])
+    assert.match(ompHandlers().before_agent_start({ prompt: "4/4" }, ctx(cwd)).message.content, /workspace active/)
+})
+test("omp: session_stop ignores a lesson older than the session", () => {
+  setPlan()
+  setAge(3600)
+  assert.equal(ompHandlers().session_stop({ stop_hook_active: false }, ctx(proj)), undefined)
+  setAge(CHANGED)
+})
+test("omp: first lesson outside learn/<topic>/ is flagged; a later one is not", () => {
+  const write = (path) => ompHandlers().tool_result({ toolName: "write", input: { path }, isError: false }, ctx(proj))
+  const r = write(strayRel)
+  assert.match(r.additionalContext, /not learn\/<topic>\//)
+  assert.doesNotMatch(r.additionalContext, /Run the missing/)
+  const second = join(stray, "lessons", "0002-b.html")
+  writeFileSync(second, "")
+  assert.equal(write(strayRel), undefined)
+  rmSync(second)
 })
 
 // --- OpenCode ---
@@ -144,4 +178,19 @@ test("opencode: filled plan is silent", async () => {
   await hooks["s:experimental.idle"]({ sessionID: "s", background: [] })
   assert.equal(e.result.content, "ok")
   assert.equal(sent.length, 0)
+})
+test("opencode: idle ignores a lesson older than the session", async () => {
+  setPlan()
+  setAge(3600)
+  const { hooks, sent } = await opencodeHooks(proj)
+  await hooks["s:experimental.step"]({ first: true, sessionID: "s", messages: [] })
+  await hooks["s:experimental.idle"]({ sessionID: "s", background: [] })
+  assert.equal(sent.length, 0)
+  setAge(CHANGED)
+})
+test("opencode: first lesson outside learn/<topic>/ is flagged", async () => {
+  const { hooks } = await opencodeHooks(proj)
+  const e = toolEvent("write", strayRel)
+  await hooks["t:execute.after"](e)
+  assert.match(e.result.content, /not learn\/<topic>\//)
 })

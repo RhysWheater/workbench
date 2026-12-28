@@ -3,8 +3,7 @@
 # and keep the workflow in view on every later turn inside a teach workspace.
 # PostToolUse(Skill): fires when teach-me loads via the Skill tool.
 # UserPromptSubmit: fires when the user types /teach-me (or /<plugin>:teach-me), and on
-#   any prompt whose cwd (or a direct subfolder of it) is a teach workspace:
-#   a folder holding MISSION.md and lessons/.
+#   any prompt whose cwd can reach a teach workspace (see workspaces.sh).
 # Silent (no tokens) for everything else.
 
 # Without jq every check here is off; say so instead of failing silently.
@@ -15,19 +14,17 @@ if ! command -v jq >/dev/null; then
     echo "teaching plugin: jq is not installed, so pedagogy hooks are off. Load teaching:pedagogy yourself, run every workflow step with a plan file, and tell the user to install jq (e.g. sudo apt install jq)."
   exit 0
 fi
+# shellcheck source-path=SCRIPTDIR source=workspaces.sh
+source "$(dirname "${BASH_SOURCE[0]}")/workspaces.sh"
 event=$(jq -r '.hook_event_name // empty' <<<"$input")
 
 start="teach-me skill active. Invoke the teaching:pedagogy skill now (if not already loaded) and apply it to all lesson content; teach-me owns workspace/format, pedagogy owns what goes inside."
 ongoing="teach-me workspace active. For any lesson you write or change this turn: teaching:pedagogy loaded, all 7 workflow steps run, plan file (<lesson>.plan.md) filled. Short lessons, full process."
 
 in_workspace() {
-  local cwd d
+  local cwd
   cwd=$(jq -r '.cwd // empty' <<<"$input")
-  [[ -n $cwd ]] || return 1
-  for d in "$cwd" "$cwd"/*/; do
-    [[ -f $d/MISSION.md && -d $d/lessons ]] && return 0
-  done
-  return 1
+  [[ -n $(teach_workspaces "$cwd") ]]
 }
 
 case "$event" in
