@@ -9,13 +9,14 @@ The user has asked you to teach them something. This is a stateful request - the
 
 ## Starting a session
 
-1. Load the `teaching:pedagogy` skill (plain `pedagogy` on some harnesses). It owns what goes inside a lesson: content, practice and feedback. This skill owns the workspace around it.
-2. Read `MISSION.md`, `NOTES.md` and the learning records. If there is no mission yet, settle it first (see [The Mission](#the-mission)).
-3. Once `MISSION.md` exists, start both background tasks in [Lesson server](#lesson-server).
+1. **Pick the workspace.** Each topic has its own: `learn/<topic-slug>/`, under the repo root (or under the current directory outside a repo). Read every `learn/*/MISSION.md`. Resume the workspace whose mission covers this topic; otherwise create a new one. In a repo, if `git check-ignore learn/x` finds nothing, offer to add `learn/` to `.gitignore`. Done when you have told the user the workspace path.
+2. Load the `teaching:pedagogy` skill (plain `pedagogy` on some harnesses). It owns what goes inside a lesson: content, practice and feedback. This skill owns the workspace around it.
+3. Read the workspace's `MISSION.md`, `NOTES.md` and learning records. If it has no mission yet, settle it first (see [The Mission](#the-mission)).
+4. Once `MISSION.md` exists, start both background tasks in [Lesson server](#lesson-server).
 
 ## Teaching Workspace
 
-Treat the current directory as a teaching workspace. Workspace paths (`./lessons/` and the rest) resolve from the directory `/teach-me` was run in; the `*-FORMAT.md` links and `scripts/` resolve from this skill's folder. The state of their learning is captured in this directory in several files:
+`learn/` holds workspaces, one folder per topic. Workspace paths (`./lessons/` and the rest) resolve from the workspace you picked; the `*-FORMAT.md` links and `scripts/` resolve from this skill's folder. The state of their learning is captured in the workspace in several files:
 
 - `MISSION.md`: A document capturing the _reason_ the user is interested in the topic. This should be used to ground all teaching. Use the format in [MISSION-FORMAT.md](./MISSION-FORMAT.md).
 - `./reference/*.html`: A directory of reference materials. These are the compressed learnings from the lessons - cheat sheets, reference algorithms, syntax, yoga poses, glossaries. They are the raw units of learning. They should be beautiful documents which print out well, and are designed for quick reference.

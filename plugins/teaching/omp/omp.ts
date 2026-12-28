@@ -4,12 +4,13 @@
 //   - `/skill:teach-me`: omp expands it into the prompt before before_agent_start,
 //     so inject pedagogy's body as a hidden message there.
 //   - Model reads skill://teach-me: add pedagogy as additionalContext.
-//   - Any other prompt in a teach workspace (cwd, or a direct subfolder, holding
-//     MISSION.md and lessons/): inject a one-line workflow reminder.
-//   - write/edit of a lesson: flag a missing plan file or empty `## Rubric`.
-//   - session_stop: block once while any lesson in the workspace has that gap.
+//   - Any other prompt in a teach workspace (see hooks/workspaces.sh): inject a one-line workflow reminder.
+//   - write/edit of a lesson: flag a missing plan file, an empty `## Rubric`, or a new
+//     workspace outside learn/<topic>/.
+//   - session_stop: block once while a lesson modified since the session began
+//     has a plan-file gap.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
-import { extname, join, resolve } from "node:path"
+import { dirname, extname, join, resolve } from "node:path"
 
 const COMPANION = "pedagogy"
 const INVOKED = /User invoked the "(?:[^"]*\/)?teach-me" skill/
@@ -25,11 +26,15 @@ type Ctx = { skills: readonly Skill[]; cwd: string }
 const isDir = (p: string) => existsSync(p) && statSync(p).isDirectory()
 const isFile = (p: string) => existsSync(p) && statSync(p).isFile()
 
-// Teach workspaces at cwd or one level below it.
-const workspaces = (cwd: string) =>
-  [cwd, ...(isDir(cwd) ? readdirSync(cwd).map((n) => join(cwd, n)) : [])].filter(
-    (d) => isFile(join(d, "MISSION.md")) && isDir(join(d, "lessons")),
-  )
+// Teach workspaces a session in cwd can use; mirrors hooks/workspaces.sh, which explains the limits.
+const children = (d: string) => (isDir(d) ? readdirSync(d).map((n) => join(d, n)) : [])
+const workspaces = (cwd: string) => {
+  const found = [cwd, ...children(cwd), ...children(join(cwd, "learn"))]
+  let d = cwd
+  while (!existsSync(join(d, ".git")) && dirname(d) !== d) found.push((d = dirname(d)))
+  if (existsSync(join(d, ".git"))) found.push(...children(join(d, "learn")))
+  return [...new Set(found)].filter((w) => isFile(join(w, "MISSION.md")) && isDir(join(w, "lessons")))
+}
 
 const isLesson = (p: string) => /[\\/]lessons[\\/]/.test(p) && !p.endsWith(".plan.md") && isFile(p)
 
@@ -43,8 +48,27 @@ const check = (lesson: string) => {
 
 const gaps = (lessons: string[]) => lessons.filter(isLesson).map(check).filter((p): p is string => !!p)
 
-const workspaceGaps = (cwd: string) =>
-  workspaces(cwd).flatMap((ws) => gaps(readdirSync(join(ws, "lessons")).map((n) => join(ws, "lessons", n))))
+// A problem line per lesson that is the first of a workspace outside learn/<topic>/.
+// Later lessons pass, so workspaces that already live elsewhere stay usable.
+const misplaced = (lessons: string[]) =>
+  lessons.filter(isLesson).flatMap((lesson) => {
+    const ws = lesson.replace(/[\\/]lessons[\\/].*$/, "")
+    if (!isFile(join(ws, "MISSION.md")) || /[\\/]learn[\\/]/.test(ws)) return []
+    if (children(join(ws, "lessons")).some((f) => f !== lesson && isLesson(f))) return []
+    return [`- ${ws}: new workspace is not learn/<topic>/. Move it there, unless the user chose this location.`]
+  })
+
+// Everything wrong with the lessons a tool call touched, as one message, or undefined.
+const problems = (lessons: string[]) => {
+  const found = gaps(lessons)
+  return [...misplaced(lessons), ...(found.length ? [FIX, ...found] : [])].join("\n") || undefined
+}
+
+// Plan-file gaps in the lessons modified since the session began.
+const workspaceGaps = (cwd: string, since: number) =>
+  workspaces(cwd).flatMap((ws) =>
+    gaps(children(join(ws, "lessons")).filter((f) => isFile(f) && statSync(f).mtimeMs >= since)),
+  )
 
 // Every string in a tool input (path, paths[], ...), so no tool's key name is assumed.
 const strings = (v: unknown): string[] =>
@@ -58,6 +82,7 @@ const strings = (v: unknown): string[] =>
 
 export default function (pi: any) {
   let warned = false
+  const began = Date.now() // omp loads extensions when the session opens
   const body = (ctx: Ctx) => {
     const skill = ctx.skills.find((s) => s.name === COMPANION)
     if (!skill) {
@@ -93,13 +118,13 @@ export default function (pi: any) {
       return
     }
     if (event.toolName !== "write" && event.toolName !== "edit") return
-    const found = gaps(strings(event.input).map((p) => resolve(ctx.cwd, p)))
-    if (found.length) return { additionalContext: `${FIX}\n${found.join("\n")}` }
+    const found = problems(strings(event.input).map((p) => resolve(ctx.cwd, p)))
+    if (found) return { additionalContext: found }
   })
 
   pi.on("session_stop", (event: { stop_hook_active: boolean }, ctx: Ctx) => {
     if (event.stop_hook_active) return
-    const found = workspaceGaps(ctx.cwd)
+    const found = workspaceGaps(ctx.cwd, began)
     if (found.length) return { decision: "block", reason: `${FIX}\n${found.join("\n")}` }
   })
 }
