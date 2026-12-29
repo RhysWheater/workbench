@@ -1,10 +1,10 @@
 // Companion Hook for omp (see docs/adr/0001, 0003, 0004): guarantees the pedagogy
 // Companion Skill loads whenever the teach-me skill starts, and keeps
-// pedagogy's workflow enforced inside a teach workspace (mirrors hooks/*.sh).
+// pedagogy's workflow enforced inside a teach workspace (mirrors hooks/*.mjs).
 //   - `/skill:teach-me`: omp expands it into the prompt before before_agent_start,
 //     so inject pedagogy's body as a hidden message there.
 //   - Model reads skill://teach-me: add pedagogy as additionalContext.
-//   - Any other prompt in a teach workspace (see hooks/workspaces.sh): inject a one-line workflow reminder.
+//   - Any other prompt in a teach workspace (see hooks/workspaces.mjs): inject a one-line workflow reminder.
 //   - write/edit of a lesson: flag a missing plan file, an empty `## Rubric`, or a new
 //     workspace outside learn/<topic>/.
 //   - session_stop: block once while a lesson modified since the session began
@@ -26,7 +26,7 @@ type Ctx = { skills: readonly Skill[]; cwd: string }
 const isDir = (p: string) => existsSync(p) && statSync(p).isDirectory()
 const isFile = (p: string) => existsSync(p) && statSync(p).isFile()
 
-// Teach workspaces a session in cwd can use; mirrors hooks/workspaces.sh, which explains the limits.
+// Teach workspaces a session in cwd can use; mirrors hooks/workspaces.mjs, which explains the limits.
 const children = (d: string) => (isDir(d) ? readdirSync(d).map((n) => join(d, n)) : [])
 const workspaces = (cwd: string) => {
   const found = [cwd, ...children(cwd), ...children(join(cwd, "learn"))]

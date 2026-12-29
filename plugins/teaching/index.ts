@@ -1,9 +1,9 @@
 // Companion Hook for OpenCode (see docs/adr/0001, 0004): guarantees the pedagogy
 // Companion Skill loads whenever the teach-me skill starts, and keeps
-// pedagogy's workflow enforced inside a teach workspace (mirrors hooks/*.sh).
+// pedagogy's workflow enforced inside a teach workspace (mirrors hooks/*.mjs).
 //   - Typed `@teach-me`: add pedagogy to the prompt's selected skills.
 //   - Agent calls skill("teach-me"): append pedagogy's body to the tool result.
-//   - First step of each turn in a teach workspace (see hooks/workspaces.sh): add a workflow reminder.
+//   - First step of each turn in a teach workspace (see hooks/workspaces.mjs): add a workflow reminder.
 //   - Tool call touching a lesson: append a note on a missing plan file, an empty `## Rubric`,
 //     or a new workspace outside learn/<topic>/.
 //   - Session about to go idle: send one synthetic message while a lesson modified
@@ -22,7 +22,7 @@ const isTeach = (id: unknown) => typeof id === "string" && /(^|:)teach-me$/.test
 const isDir = (p: string) => existsSync(p) && statSync(p).isDirectory()
 const isFile = (p: string) => existsSync(p) && statSync(p).isFile()
 
-// Teach workspaces a session in dir can use; mirrors hooks/workspaces.sh, which explains the limits.
+// Teach workspaces a session in dir can use; mirrors hooks/workspaces.mjs, which explains the limits.
 const children = (d: string) => (isDir(d) ? readdirSync(d).map((n) => join(d, n)) : [])
 const workspaces = (dir: string) => {
   const found = [dir, ...children(dir), ...children(join(dir, "learn"))]

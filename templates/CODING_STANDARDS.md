@@ -37,6 +37,33 @@ event=$(jq -r '.hook_event_name' <<<"$input")
 
 **Acceptable:** a language the platform requires (SQL, CSS, Terraform), or a library with no workable equivalent.
 
+### GEN-3. Keep shell scripts simple
+
+**Do:** Write a script as plain `.mjs`, not shell, when either is true:
+- it is a hook that parses its event JSON
+- it exceeds 100 lines (total lines in the file)
+
+**Don't:** Parse JSON or Markdown in a shell hook with `jq`, `awk` or `sed`, or let a shell script grow past the limit because it started small.
+
+**Why:** Shell has no data structures, needs an external command for each parsing job, and hides failures by default. The teaching plugin's hooks grew into bash that parsed JSON with `jq` and Markdown with `awk`, and compared file times through temp files. They also stopped working when `jq` was missing.
+
+```bash
+# Good: shell runs commands in sequence
+npm ci
+npx tsc
+node --test tests/
+
+# Bad: a shell hook parses its event JSON
+file=$(jq -r '.tool_input.file_path // empty' <<<"$input")
+```
+
+```js
+// Good: the same hook in .mjs
+const { tool_input } = JSON.parse(readFileSync(0, "utf8"))
+```
+
+**Acceptable:** shell for running commands in sequence, or for a script that must work when `node` is missing, such as a dependency check.
+
 ---
 
 ## Hooks
@@ -55,12 +82,17 @@ Run the tests from one committed command, and update them in the same change as 
 
 **Why:** Hooks fire in the background, so a broken hook looks the same as a hook with nothing to say. Only a test that feeds it known input shows the difference. A hook change without a matching test change fails review.
 
-```bash
-# Good — committed, one case per branch, fails loudly on a mismatch
-out=$(jq -n '{hook_event_name:"UserPromptSubmit",prompt:"/teach x"}' | hooks/load-pedagogy.sh)
-grep -q 'Invoke the teaching:pedagogy skill' <<<"$out" || { echo "FAIL: /teach prompt"; exit 1; }
-out=$(jq -n '{hook_event_name:"UserPromptSubmit",prompt:"hi",cwd:"/tmp"}' | hooks/load-pedagogy.sh)
-[[ -z $out ]] || { echo "FAIL: unrelated prompt not silent"; exit 1; }
+```js
+// Good — committed, one case per branch, fails loudly on a mismatch
+const run = (event) =>
+  spawnSync("node", ["hooks/load-pedagogy.mjs"], { input: JSON.stringify(event), encoding: "utf8" }).stdout
+
+test("typed /teach-me injects the reminder", () => {
+  assert.match(run({ hook_event_name: "UserPromptSubmit", prompt: "/teach-me x" }), /Invoke the teaching:pedagogy skill/)
+})
+test("unrelated prompt is silent", () => {
+  assert.equal(run({ hook_event_name: "UserPromptSubmit", prompt: "hi", cwd: "/tmp" }), "")
+})
 ```
 
 ---

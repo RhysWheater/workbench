@@ -1,4 +1,3 @@
-# Commands this plugin needs at runtime: jq for the hooks, node for teach-me's lesson server.
+# Commands this plugin needs at runtime: node for the hooks and teach-me's lesson server.
 # Checked by hooks/check-deps.sh (every session) and scripts/install.sh (at install).
-jq
 node

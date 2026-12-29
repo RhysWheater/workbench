@@ -120,7 +120,7 @@ Not a plugin. [`templates/CODING_STANDARDS.md`](templates/CODING_STANDARDS.md) h
 
 ### `teaching`
 
-Learning over many sessions, and evidence-based pedagogy for agents that write teaching materials. `teach-me` owns the workspace, `pedagogy` owns what goes inside a lesson. Needs `jq` and `node`.
+Learning over many sessions, and evidence-based pedagogy for agents that write teaching materials. `teach-me` owns the workspace, `pedagogy` owns what goes inside a lesson. Needs `node`.
 
 - **`teach-me`** (`/teaching:teach-me`): Learn a topic in a stateful workspace of short HTML lessons. A local server delivers them, and one Submit button sends your answers to the agent, which gives feedback in chat. Forked from Matt Pocock's `teach` (MIT); see [ADR 0004](docs/adr/0004-fork-teach-as-teach-me.md).
 - **`pedagogy`** (`/teaching:pedagogy`) — Instructional design for lessons, tutorials, courses, quizzes, study plans, and live tutoring. 7-step design workflow, routing by content type, LLM-default traps, on-demand technique references (design, instruction, practice, assessment, motivation, myths, tutoring), review rubric, and cold-learner simulation. Backed by `research/` (~117 technique files tagged strong / moderate / weak / contested / debunked; start at `research/INDEX.md`).

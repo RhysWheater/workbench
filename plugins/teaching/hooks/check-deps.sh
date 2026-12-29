@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # SessionStart: report, loudly, any command this plugin needs that is missing.
 # The list lives in hooks/requires (one command per line), shared with scripts/install.sh.
-# Without this check a missing jq makes every other hook exit early, unseen (CODING_STANDARDS GEN-1).
-# Written without jq on purpose: it must work when jq is the missing command.
+# Without this check nothing explains why every other hook fails (CODING_STANDARDS GEN-1).
+# A shell script on purpose: it must work when node is the missing command.
 
 dir=$(cd "$(dirname "$0")" && pwd)
 missing=()
@@ -16,8 +16,7 @@ done <"$dir/requires"
 effects=""
 for cmd in "${missing[@]}"; do
   case "$cmd" in
-    jq) effects+=" Without jq its hooks are off (no pedagogy reminders, no plan-file checks): install it (e.g. sudo apt install jq)." ;;
-    node) effects+=" Without node the lesson server cannot run, so lessons can only copy answers for pasting: install Node.js (https://nodejs.org)." ;;
+    node) effects+=" Without node its hooks are off (no pedagogy reminders, no plan-file checks) and the lesson server cannot run, so lessons can only copy answers for pasting: install Node.js (https://nodejs.org)." ;;
     *) effects+=" Install $cmd." ;;
   esac
 done
