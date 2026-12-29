@@ -12,7 +12,7 @@ Rhys Wheater's personal workbench: a [Claude Code](https://code.claude.com) plug
 
 ## Install
 
-One script for every harness: Claude Code, OpenCode, omp (oh-my-pi), and any other agent supported by the [`skills` CLI](https://github.com/vercel-labs/skills) (Codex, Cursor, ...). Needs `jq`, plus Node ≥ 22.20 for non-Claude harnesses.
+One script for every harness: Claude Code, OpenCode, omp (oh-my-pi), and any other agent supported by the [`skills` CLI](https://github.com/vercel-labs/skills) (Codex, Cursor, ...). Needs Node ≥ 22.20 for every harness; without it, Claude Code users can [install natively](#claude-code-natively).
 
 ```bash
 git clone https://github.com/RhysWheater/workbench && cd workbench

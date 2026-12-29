@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs every plugin's tests (plugins/*/tests/run.sh), shellcheck over all shell scripts,
-# and a quoting check over hooks.json.
+# Runs every plugin's tests (plugins/*/tests/run.sh), the install script's tests
+# (scripts/tests), shellcheck over all shell scripts, and a quoting check over hooks.json.
 # This is the command CI runs; run it locally before pushing.
 set -uo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -26,6 +26,9 @@ for f in "$root"/plugins/*/hooks/hooks.json; do
     fails=$((fails + 1))
   fi
 done
+
+echo "==> scripts/tests"
+node --test "$root"/scripts/tests/*.test.mjs || fails=$((fails + 1))
 
 for run in "$root"/plugins/*/tests/run.sh; do
   echo "==> ${run#"$root"/}"
