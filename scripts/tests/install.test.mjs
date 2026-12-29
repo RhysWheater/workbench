@@ -51,9 +51,7 @@ function fixture() {
     mkdirSync(dirname(join(root, path)), { recursive: true })
     writeFileSync(join(root, path), text)
   }
-  for (const f of ["install.sh", "install.mjs"]) {
-    if (existsSync(join(scripts, f))) cpSync(join(scripts, f), join(repo, "scripts", f))
-  }
+  for (const f of ["install.sh", "install.mjs"]) cpSync(join(scripts, f), join(repo, "scripts", f))
   for (const s of ["alpha/skills/a-one", "alpha/skills/a-two", "beta/skills/b-one"]) put(`repo/plugins/${s}/SKILL.md`, "")
   put("repo/plugins/alpha/package.json", "{}")
   put("repo/plugins/alpha/omp/package.json", "{}")
@@ -367,6 +365,11 @@ test("in a terminal: choosing nothing exits cleanly", () => {
   succeeds(nothing, [])
 })
 
+test("in a terminal: prompts stay visible when stdout is redirected", () => {
+  const r = fixture().run(["-a", "codex", ">/dev/null"], { terminal: "\n\n" })
+  assert.ok(r.stdout.includes("Install alpha? [y/N]"), r.stdout)
+})
+
 // --- Failure paths ---
 
 test("no Harness given without a terminal", () => refuses(fixture().run(["beta"]), /error: no Harness given; pass -a <id>/))
@@ -377,6 +380,14 @@ test("no Plugin given without a terminal", () =>
 test("unknown option", () => refuses(fixture().run(["--nope"]), /error: unknown option: --nope/))
 
 test("--agent without a value", () => refuses(fixture().run(["--agent"]), /--agent needs a value/))
+
+test("hidden directories are not Plugins or skills", () => {
+  const f = fixture()
+  f.put("repo/plugins/.cache/file", "")
+  f.put("repo/plugins/beta/skills/.cache/file", "")
+  refuses(f.run(["-a", "codex"]), /\(available: alpha beta\)/)
+  succeeds(f.run(["-a", "codex", "beta"]), ["npx -y skills add RhysWheater/workbench --skill b-one -g -a codex -y"])
+})
 
 test("unknown Plugin", () =>
   refuses(fixture().run(["-a", "codex", "beta", "gamma"]), /error: unknown plugin: gamma \(available: alpha beta\)/))

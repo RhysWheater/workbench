@@ -54,11 +54,13 @@ function spawn(cmd, args, stdio) {
   return { ...r, problem: problem && `'${[cmd, ...args].join(" ")}' failed (${problem})` }
 }
 
-// Runs a command the rest of the run depends on: a failure stops the installer.
-function run(cmd, ...args) {
-  const r = spawn(cmd, args, "inherit")
-  if (r.problem) die(r.problem, r.status || 1)
+// Stops the installer, with the child's exit code, if a command the rest of the run needs failed.
+function orDie(result) {
+  if (result.problem) die(result.problem, result.status || 1)
+  return result
 }
+
+const run = (cmd, ...args) => orDie(spawn(cmd, args, "inherit"))
 
 const capture = (cmd, ...args) => spawn(cmd, args, ["inherit", "pipe", "inherit"])
 
@@ -76,9 +78,10 @@ function has(cmd) {
 
 // --- Prompts -----------------------------------------------------------------
 // Reads the terminal directly, one line per read. readline would buffer lines typed ahead,
-// and those belong to the next prompt or child command.
+// and those belong to the next prompt or child command. Asks on stderr, so a redirected stdout
+// does not hide the question.
 function confirm(question, byDefault) {
-  writeSync(1, `${question} [${byDefault ? "Y/n" : "y/N"}] `)
+  writeSync(2, `${question} [${byDefault ? "Y/n" : "y/N"}] `)
   const buffer = Buffer.alloc(4096)
   const length = readSync(0, buffer)
   if (length === 0) die("input closed before an answer was given")
@@ -88,11 +91,11 @@ function confirm(question, byDefault) {
 
 // --- Arguments and selection -------------------------------------------------
 function parseArgs(argv) {
-  const opts = { agents: [], plugins: [], project: false, dev: false, action: "install" }
+  const opts = { harnesses: [], plugins: [], project: false, dev: false, action: "install" }
   const rest = [...argv]
   while (rest.length) {
     const arg = rest.shift()
-    if (arg === "-a" || arg === "--agent") opts.agents.push(rest.shift() || die("--agent needs a value"))
+    if (arg === "-a" || arg === "--agent") opts.harnesses.push(rest.shift() || die("--agent needs a value"))
     else if (arg === "--project") opts.project = true
     else if (arg === "--dev") opts.dev = true
     else if (arg === "--update") opts.action = "update"
@@ -106,7 +109,7 @@ function parseArgs(argv) {
   return opts
 }
 
-function chooseAgents(named) {
+function chooseHarnesses(named) {
   if (named.length) return named
   if (!isatty(0)) die("no Harness given; pass -a <id> (e.g. -a opencode)")
   const chosen = Object.entries(HARNESS_COMMANDS)
@@ -119,8 +122,10 @@ function chooseAgents(named) {
   return chosen
 }
 
-const subdirs = (dir) =>
-  existsSync(dir) ? readdirSync(dir).filter((name) => statSync(join(dir, name)).isDirectory()).sort() : []
+function subdirs(dir) {
+  if (!existsSync(dir)) return []
+  return readdirSync(dir).filter((name) => !name.startsWith(".") && statSync(join(dir, name)).isDirectory()).sort()
+}
 
 function choosePlugins(named) {
   const available = subdirs(PLUGINS_DIR)
@@ -175,7 +180,7 @@ function checkRequires(name) {
 
 // --- Actions -----------------------------------------------------------------
 // `ctx` is the parsed options plus what main() derives from them.
-const wants = (ctx, id) => ctx.agents.includes(id)
+const wants = (ctx, id) => ctx.harnesses.includes(id)
 const skillsCli = (...args) => ["npx", "-y", "skills", ...args]
 
 function update(ctx) {
@@ -197,10 +202,9 @@ function update(ctx) {
 }
 
 function installedClaudePlugins() {
-  const r = capture("claude", "plugin", "list", "--json")
-  if (r.problem) die(r.problem, r.status || 1)
+  const { stdout } = orDie(capture("claude", "plugin", "list", "--json"))
   try {
-    return JSON.parse(r.stdout)
+    return JSON.parse(stdout)
       .map((plugin) => plugin.id)
       .filter((id) => id?.endsWith(`@${MARKETPLACE}`))
   } catch (e) {
@@ -281,7 +285,7 @@ function uninstallOmpHook(ctx, hook) {
 
 function warnUnsupportedHooks(ctx, { name, opencodeHook, ompHook }) {
   if (!opencodeHook && !ompHook) return
-  for (const id of ctx.agents.filter((a) => !Object.hasOwn(HARNESS_COMMANDS, a))) {
+  for (const id of ctx.harnesses.filter((h) => !Object.hasOwn(HARNESS_COMMANDS, h))) {
     warn(`${name}'s Companion Hook is unavailable on ${id}; its Companion Skill may not load reliably`)
   }
 }
@@ -311,15 +315,15 @@ function verify(ctx, { name, skills, opencodeHook, ompHook }) {
 // --- Main --------------------------------------------------------------------
 function main() {
   const opts = parseArgs(process.argv.slice(2))
-  const agents = chooseAgents(opts.agents)
+  const harnesses = chooseHarnesses(opts.harnesses)
   for (const [id, cmd] of Object.entries(HARNESS_COMMANDS)) {
-    if (agents.includes(id) && !has(cmd)) die(`${cmd} not found but -a ${id} given`)
+    if (harnesses.includes(id) && !has(cmd)) die(`${cmd} not found but -a ${id} given`)
   }
   // Harnesses whose skills go through the skills CLI. omp reads the Pi/universal ~/.agents/skills.
-  const skillAgents = agents.filter((a) => a !== "claude-code").map((a) => (a === "omp" ? "pi" : a))
+  const skillAgents = harnesses.filter((h) => h !== "claude-code").map((h) => (h === "omp" ? "pi" : h))
   const ctx = {
     ...opts,
-    agents,
+    harnesses,
     skillAgents,
     skillsTarget: [...(opts.project ? [] : ["-g"]), ...skillAgents.flatMap((a) => ["-a", a])],
     nativeScope: opts.project ? ["--scope", "project"] : [],
