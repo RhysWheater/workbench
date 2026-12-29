@@ -12,15 +12,22 @@ Judgement-call rules enforced by `/code-review` (Standards axis). Mechanical rul
 
 **Why:** A silent failure looks like success. The teaching plugin's hooks needed `jq`; without it they crashed on the first line, exited quietly, and the pedagogy reminder never fired for a whole session. Nobody could tell the hooks were off.
 
-```bash
-# Good — a missing dependency is reported where the agent and user see it
-if ! command -v jq >/dev/null; then
-  echo "plugin: jq is not installed, so its hooks are off. Install jq." >&2
-  exit 0   # or exit 2 where the harness should block
-fi
+```js
+// Good — a broken input is reported where someone can act on it
+let event
+try {
+  event = JSON.parse(readFileSync(0, "utf8"))
+} catch (e) {
+  console.error(`plugin: cannot read the hook event, so this check did not run: ${e.message}`)
+  process.exit(1)   // or 2 where the harness should block
+}
 
-# Bad — fails on the first line; the harness sees a quiet no-op
-event=$(jq -r '.hook_event_name' <<<"$input")
+// Bad — the harness sees a quiet no-op
+try {
+  event = JSON.parse(readFileSync(0, "utf8"))
+} catch {
+  process.exit(0)
+}
 ```
 
 **Hooks:** a hook's output is often hidden. Choose the channel the harness shows: model-visible context (`additionalContext`, stdout on `UserPromptSubmit`), a block reason, or stderr with a non-zero exit. Plain stderr with exit 0 may never be seen.
